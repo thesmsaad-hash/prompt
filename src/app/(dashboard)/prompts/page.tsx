@@ -18,6 +18,7 @@ import {
   Check,
   Eye,
   Loader2,
+  Clipboard,
   ChevronDown
 } from "lucide-react";
 
@@ -70,6 +71,7 @@ export default function PromptsPage() {
   const [improverLoading, setImproverLoading] = useState(false);
   const [improvedResult, setImprovedResult] = useState<any | null>(null);
   const [improverError, setImproverError] = useState("");
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const categories = ["All", "Marketing", "Development", "Sales", "Writing", "Productivity"];
 
@@ -511,6 +513,24 @@ export default function PromptsPage() {
                       </span>
                       <div className="flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
                         <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigator.clipboard.writeText(prompt.promptText);
+                            setCopiedId(prompt.id);
+                            setTimeout(() => setCopiedId(null), 2000);
+                          }}
+                          className={`p-1 rounded bg-secondary/80 transition-all ${
+                            copiedId === prompt.id ? "text-emerald-400" : "text-muted-foreground hover:text-foreground"
+                          }`}
+                          title="Copy prompt text to clipboard"
+                        >
+                          {copiedId === prompt.id ? (
+                            <Check className="w-3.5 h-3.5 text-emerald-400" />
+                          ) : (
+                            <Clipboard className="w-3.5 h-3.5" />
+                          )}
+                        </button>
+                        <button
                           onClick={() => startEdit(prompt)}
                           className="p-1 rounded bg-secondary/80 text-muted-foreground hover:text-foreground"
                           title="Edit"
@@ -672,7 +692,33 @@ export default function PromptsPage() {
                     </p>
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[10px] font-bold text-primary uppercase">Improved Prompt Template</span>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-bold text-primary uppercase">Improved Prompt Template</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard.writeText(improvedResult.improvedPrompt);
+                          setCopiedId("laboratory");
+                          setTimeout(() => setCopiedId(null), 2000);
+                        }}
+                        className={`text-[10px] font-bold transition-all flex items-center gap-1 cursor-pointer ${
+                          copiedId === "laboratory" ? "text-emerald-400" : "text-cyan-400 hover:text-cyan-300"
+                        }`}
+                        title="Copy to clipboard for external AI use"
+                      >
+                        {copiedId === "laboratory" ? (
+                          <>
+                            <Check className="w-3 h-3 text-emerald-400" />
+                            Copied!
+                          </>
+                        ) : (
+                          <>
+                            <Clipboard className="w-3 h-3" />
+                            Copy to Clipboard
+                          </>
+                        )}
+                      </button>
+                    </div>
                     <textarea
                       readOnly
                       value={improvedResult.improvedPrompt}
