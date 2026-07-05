@@ -1,65 +1,102 @@
-import Image from "next/image";
+import Link from "next/link";
+import { Sparkles, Terminal, Workflow, Compass, ArrowRight } from "lucide-react";
 
-export default function Home() {
+export default function LandingPage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <div className="min-h-screen bg-[#09090b] text-foreground relative overflow-hidden flex flex-col justify-between">
+      {/* Background radial overlays */}
+      <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-purple-500/10 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-10 right-1/4 w-[400px] h-[400px] bg-cyan-500/10 rounded-full blur-[100px] pointer-events-none" />
+
+      {/* Header */}
+      <header className="max-w-7xl mx-auto w-full px-6 h-16 flex items-center justify-between z-10">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-purple-500 to-cyan-400 flex items-center justify-center font-bold text-black shadow-lg shadow-purple-500/20">
+            LP
+          </div>
+          <span className="font-bold text-lg bg-gradient-to-r from-purple-400 to-cyan-300 bg-clip-text text-transparent">
+            LoopPrompt AI
+          </span>
+        </div>
+
+        <div className="flex items-center gap-4">
+          <Link href="/login" className="text-xs font-semibold text-muted-foreground hover:text-foreground transition-all">
+            Sign In
+          </Link>
+          <Link
+            href="/register"
+            className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-purple-500 to-cyan-500 text-black text-xs font-bold transition-all hover:opacity-90 shadow-lg shadow-purple-500/10"
+          >
+            Claim Free Credits
+          </Link>
+        </div>
+      </header>
+
+      {/* Hero Section */}
+      <main className="max-w-5xl mx-auto px-6 text-center z-10 py-16 lg:py-24 space-y-8 flex-1 flex flex-col justify-center">
+        <div className="space-y-4">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/10 text-xs font-semibold text-primary animate-pulse mx-auto">
+            <Sparkles className="w-3.5 h-3.5" />
+            Introducing Loop Workflow Automation
+          </div>
+
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight max-w-4xl mx-auto bg-gradient-to-b from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent">
+            Chain Prompts. <br />
+            Construct Powerful Workflows.
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+
+          <p className="text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+            LoopPrompt AI is a visual creator workspace to formulate, improve, connect, and distribute AI prompt libraries through reusable drag-and-drop pipelines called **Loops**.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+        {/* Feature widgets */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto pt-6 text-left">
+          <div className="p-5 rounded-2xl border border-border bg-card/20 space-y-2">
+            <Terminal className="w-5 h-5 text-purple-400" />
+            <h3 className="font-bold text-sm">Laboratory Optimizer</h3>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Analyze structure, clarity, and readability scores. Generate high-quality outputs with 1-click.
+            </p>
+          </div>
+          <div className="p-5 rounded-2xl border border-border bg-card/20 space-y-2">
+            <Workflow className="w-5 h-5 text-cyan-400" />
+            <h3 className="font-bold text-sm">Visual Loop Builder</h3>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Connect start nodes, custom text inputs, conditions, and export steps in a visual drag-and-drop builder canvas.
+            </p>
+          </div>
+          <div className="p-5 rounded-2xl border border-border bg-card/20 space-y-2">
+            <Compass className="w-5 h-5 text-amber-500" />
+            <h3 className="font-bold text-sm">Community Templates</h3>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Fork public designs, vote, comment, and collaborate with prompt builders globally.
+            </p>
+          </div>
+        </div>
+
+        {/* Action Triggers */}
+        <div className="pt-4 flex flex-wrap justify-center gap-4">
+          <Link
+            href="/register"
+            className="px-6 py-3 rounded-xl bg-gradient-to-r from-purple-500 to-cyan-500 text-black font-extrabold text-sm transition-all hover:opacity-90 flex items-center gap-2 shadow-lg shadow-purple-500/10 cursor-pointer"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            Get Started Free
+            <ArrowRight className="w-4 h-4 text-black" />
+          </Link>
+          <Link
+            href="/login"
+            className="px-6 py-3 rounded-xl border border-border bg-secondary/30 hover:bg-secondary/60 text-foreground font-bold text-sm transition-all flex items-center justify-center cursor-pointer"
           >
-            Documentation
-          </a>
+            Launch Creator Console
+          </Link>
         </div>
       </main>
+
+      {/* Footer */}
+      <footer className="h-14 border-t border-border/60 bg-black/40 flex items-center justify-center text-[10px] text-muted-foreground z-10 px-6">
+        <span>© {new Date().getFullYear()} LoopPrompt AI. All rights reserved. Zero-fee simulated credits workspace.</span>
+      </footer>
     </div>
   );
 }

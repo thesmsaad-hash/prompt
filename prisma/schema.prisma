@@ -1,0 +1,274 @@
+datasource db {
+  provider = "sqlite"
+}
+
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "library"
+}
+
+model User {
+  id                String              @id @default(uuid())
+  email             String              @unique
+  username          String              @unique
+  passwordHash      String?
+  avatarUrl         String?
+  bio               String?
+  socialLinks       String?             // JSON string for social profiles: { twitter: string, github: string, website: string }
+  emailVerified     Boolean             @default(false)
+  role              String              @default("USER") // USER, ADMIN
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  
+  // Credits
+  currentCredits    Int                 @default(100)
+  lifetimeCredits   Int                 @default(100)
+  creditsUsed       Int                 @default(0)
+  creditsPurchased  Int                 @default(0)
+  
+  // Relations
+  prompts           Prompt[]
+  loops             Loop[]
+  collections       Collection[]
+  favorites         Favorite[]
+  comments          Comment[]
+  likes             Like[]
+  ratings           Rating[]
+  followers         Follower[]          @relation("UserFollowers")
+  following         Follower[]          @relation("UserFollowing")
+  notifications     Notification[]
+  creditTransactions CreditTransaction[]
+  subscriptions     Subscription?
+  reports           Report[]
+  activityLogs      ActivityLog[]
+  settings          Settings?
+}
+
+model Prompt {
+  id             String          @id @default(uuid())
+  title          String
+  description    String
+  category       String
+  promptText     String
+  variables      String          // JSON string array
+  tags           String          // JSON string array
+  visibility     String          @default("PUBLIC") // PUBLIC, PRIVATE, DRAFT
+  difficulty     String          @default("BEGINNER") // BEGINNER, INTERMEDIATE, ADVANCED
+  language       String          @default("ENGLISH")
+  expectedOutput String?
+  costEstimate   Float           @default(0.0)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  
+  authorId       String
+  author         User            @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  
+  versions       PromptVersion[]
+  favorites      Favorite[]
+  comments       Comment[]
+  likes          Like[]
+  ratings        Rating[]
+  reports        Report[]
+}
+
+model PromptVersion {
+  id         String   @id @default(uuid())
+  promptId   String
+  prompt     Prompt   @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  version    Int
+  promptText String
+  variables  String   // JSON string
+  changeLog  String?
+  createdAt  DateTime @default(now())
+}
+
+model Loop {
+  id          String           @id @default(uuid())
+  title       String
+  description String
+  visibility  String           @default("PUBLIC") // PUBLIC, PRIVATE, DRAFT
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  
+  authorId    String
+  author      User             @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  
+  nodes       LoopNode[]
+  connections LoopConnection[]
+  favorites   Favorite[]
+  comments    Comment[]
+  likes       Like[]
+  ratings     Rating[]
+  reports     Report[]
+}
+
+model LoopNode {
+  id        String @id @default(uuid())
+  loopId    String
+  loop      Loop   @relation(fields: [loopId], references: [id], onDelete: Cascade)
+  nodeId    String // React Flow Node ID
+  type      String // Start, Prompt, Input, Condition, Transform, Output, Export, Delay, Notes, End
+  positionX Float
+  positionY Float
+  data      String // JSON configuration of the node (e.g. prompt text, inputs, properties)
+}
+
+model LoopConnection {
+  id           String @id @default(uuid())
+  loopId       String
+  loop         Loop   @relation(fields: [loopId], references: [id], onDelete: Cascade)
+  sourceNodeId String
+  targetNodeId String
+  sourceHandle String?
+  targetHandle String?
+}
+
+model Collection {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  visibility  String   @default("PRIVATE") // PUBLIC, PRIVATE
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  items       String   // JSON list of Prompt/Loop IDs
+}
+
+model Favorite {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  promptId  String?
+  prompt    Prompt?  @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  loopId    String?
+  loop      Loop?    @relation(fields: [loopId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, promptId, loopId])
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  content   String
+  createdAt DateTime @default(now())
+  
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  promptId  String?
+  prompt    Prompt?  @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  loopId    String?
+  loop      Loop?    @relation(fields: [loopId], references: [id], onDelete: Cascade)
+}
+
+model Like {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  promptId  String?
+  prompt    Prompt?  @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  loopId    String?
+  loop      Loop?    @relation(fields: [loopId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, promptId, loopId])
+}
+
+model Rating {
+  id        String   @id @default(uuid())
+  value     Int      // 1 to 5
+  createdAt DateTime @default(now())
+  
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  promptId  String?
+  prompt    Prompt?  @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  loopId    String?
+  loop      Loop?    @relation(fields: [loopId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, promptId, loopId])
+}
+
+model Follower {
+  id          String @id @default(uuid())
+  followerId  String
+  follower    User   @relation("UserFollowing", fields: [followerId], references: [id], onDelete: Cascade)
+  followingId String
+  following   User   @relation("UserFollowers", fields: [followingId], references: [id], onDelete: Cascade)
+  
+  @@unique([followerId, followingId])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  type      String   // LIKE, COMMENT, FOLLOW, FORK, CREDIT_UPDATE, SYSTEM
+  title     String
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model CreditTransaction {
+  id          String   @id @default(uuid())
+  amount      Int      // Positive or negative
+  action      String   // IMPROVE_PROMPT, GENERATE_LOOP, RUN_WORKFLOW, COMPARE_PROMPTS, DOCUMENTATION, PURCHASE
+  createdAt   DateTime @default(now())
+  
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Subscription {
+  id        String   @id @default(uuid())
+  plan      String   // FREE, PRO, BUSINESS, ENTERPRISE
+  status    String   // ACTIVE, CANCELLED
+  createdAt DateTime @default(now())
+  
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Report {
+  id        String   @id @default(uuid())
+  reason    String
+  status    String   @default("PENDING") // PENDING, RESOLVED
+  createdAt DateTime @default(now())
+  
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  promptId  String?
+  prompt    Prompt?  @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  loopId    String?
+  loop      Loop?    @relation(fields: [loopId], references: [id], onDelete: Cascade)
+}
+
+model ActivityLog {
+  id        String   @id @default(uuid())
+  action    String
+  details   String?
+  createdAt DateTime @default(now())
+  
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Settings {
+  id          String  @id @default(uuid())
+  theme       String  @default("dark") // dark, light
+  language    String  @default("en")
+  notifyLikes Boolean @default(true)
+  notifyComments Boolean @default(true)
+  notifyFollowers Boolean @default(true)
+  notifyForks Boolean @default(true)
+  
+  userId      String  @unique
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
